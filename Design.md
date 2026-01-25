@@ -7,6 +7,9 @@ Two gemini api calls, first to generate script, second for code.
 First uses cheap model, second uses paid model.
 Sync audio to animations via word-level timestamps.
 
+Every saved video has it's vector embedding put in the database.
+Whenever a prompt is entered, get its embedding and check for a semantically similar video in the database.
+If found, return that video, else generate a new one.
 
 *** Tech Stack ***
 

@@ -16,11 +16,31 @@ gemini_client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
 elevenlabs_client = ElevenLabs(api_key=os.getenv('ELEVENLABS_API_KEY'))
 
 def generate_script(user_query:str) -> str:
-    # Get narration script from Gemini
+    # Get narration script from Gemini  
     try:
         response = gemini_client.models.generate_content (
             model=GEMINI_NARRATION_MODEL,
-            contents=script_prompt(user_query)
+            contents=script_prompt(user_query),
+            config=types.GenerateContentConfig(
+                safety_settings=[
+                    types.SafetySetting(
+                        category="HARM_CATEGORY_DANGEROUS_CONTENT",
+                        threshold="BLOCK_NONE",
+                    ),
+                    types.SafetySetting(
+                        category="HARM_CATEGORY_HATE_SPEECH",
+                        threshold="BLOCK_NONE",
+                    ),
+                    types.SafetySetting(
+                        category="HARM_CATEGORY_HARASSMENT",
+                        threshold="BLOCK_NONE",
+                    ),
+                    types.SafetySetting(
+                        category="HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                        threshold="BLOCK_NONE",
+                    ),
+                ]
+            )
         )
     except Exception as e:
         raise Exception(f'Gemini API call failed: {str(e)}')
@@ -72,8 +92,32 @@ def generate_manim_video(timing_data: str) -> str:
     try:
         response = gemini_client.models.generate_content (
             model=GEMINI_MANIM_MODEL,
-            contents=code_prompt(timing_data)
+            contents=code_prompt(timing_data),
+            config=types.GenerateContentConfig(
+                safety_settings=[
+                    types.SafetySetting(
+                        category="HARM_CATEGORY_DANGEROUS_CONTENT",
+                        threshold="BLOCK_NONE",
+                    ),
+                    types.SafetySetting(
+                        category="HARM_CATEGORY_HATE_SPEECH",
+                        threshold="BLOCK_NONE",
+                    ),
+                    types.SafetySetting(
+                        category="HARM_CATEGORY_HARASSMENT",
+                        threshold="BLOCK_NONE",
+                    ),
+                    types.SafetySetting(
+                        category="HARM_CATEGORY_SEXUALLY_EXPLICIT",
+                        threshold="BLOCK_NONE",
+                    ),
+                ]
+            )
         )
+        if not response.text:
+            print(f"Gemini response has no text. \nFinish Reason: {response.candidates[0].finish_reason if response.candidates else 'No candidates'}")
+            raise Exception("Gemini returned empty text (probably blocked by safety filters)")
+        
         code = response.text.replace('```python\n', '').replace('\n```', '')
     except Exception as e:
         raise Exception(f'Gemini API call failed: {str(e)}')
@@ -103,8 +147,13 @@ class ManimScene(Scene):
         
     return manim_video_path
 
+import uuid
+
 def stitch_video_and_audio(video_path : str) -> str:
     os.makedirs('final_videos', exist_ok=True)
+    unique_filename = f"video_{uuid.uuid4()}.mp4"
+    output_path = f"final_videos/{unique_filename}"
+    
     result = subprocess.run([
         'ffmpeg',
         '-i', f'{video_path}',
@@ -113,10 +162,10 @@ def stitch_video_and_audio(video_path : str) -> str:
         '-c:a', 'aac',
         '-strict', 'experimental',
         '-y',
-        'final_videos/final_video.mp4'
+        output_path
     ], capture_output=True, text=True)
     
     if result.returncode != 0:
         raise Exception(f'FFmpeg failed: {result.stderr}')
     
-    return 'final_videos/final_video.mp4'
+    return output_path

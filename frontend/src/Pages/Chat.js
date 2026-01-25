@@ -58,7 +58,6 @@ const Chat = ({
 
   // User subscription state
   const [subscriptionActive, setSubscriptionActive] = useState(false);
-  const [monthlyCount, setMonthlyCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [showLimitModal, setShowLimitModal] = useState(false);
 
@@ -68,7 +67,7 @@ const Chat = ({
       if (session?.user?.id) {
         const { data, error } = await supabase
           .from('users')
-          .select('subscription_active, monthly_video_count, total_video_count')
+          .select('subscription_active, total_video_count')
           .eq('id', session.user.id)
           .single();
 
@@ -76,7 +75,6 @@ const Chat = ({
           console.error('Error fetching user limits:', error);
         } else {
           setSubscriptionActive(data?.subscription_active || false);
-          setMonthlyCount(data?.monthly_video_count || 0);
           setTotalCount(data?.total_video_count || 0);
         }
       }
@@ -119,20 +117,40 @@ const Chat = ({
 
       if (uploadError) throw uploadError;
 
+      if (uploadError) throw uploadError;
+
+      // Call backend to save metadata and generate embedding
+      const response = await fetch('http://localhost:8000/save-video-metadata', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({
+          prompt: query,
+          video_path: filePath,
+          title: title,
+          tags: tags
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to save video metadata');
+      }
+
+      // We need the inserted video to update the state
+      // We can fetch it or just mock it since we know the path/title
+      // Let's assume the backend did its job.
       const { data: insertedVideo, error: dbError } = await supabase
         .from('videos')
-        .insert({
-          user_id,
-          title,
-          tags,
-          video_path: filePath,
-          prompt: query
-        })
         .select()
-        .single(); // Get the inserted row
+        .eq('video_path', filePath)
+        .single();
 
-      if (dbError) throw dbError;
-
+      if (dbError) {
+        console.warn('Could not verify video insertion immediately:', dbError);
+      }
+      
       // Update user video counts
       const { data: userData, error: userFetchError } = await supabase
         .from('users')
@@ -302,7 +320,7 @@ const Chat = ({
         <textarea
           ref={textareaRef}
           className="chat-input"
-          placeholder="Ask a math question..."
+          placeholder="Ask any kind of STEM question..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {

@@ -1,11 +1,6 @@
 *** Use vector embeddings to return videos for prompts already asked ***
 Fill in prompts for videos already generated in supabase.
 
-*** Only allow video generating after logging in ***
-Atmost 1 video generation without paying.
-Only users I allow can actually generate videos. 
-Zelle me to get access to pro.
-
 *** Fine-tuning ***
 Create input (specfic request, general question) and output (code) pairs.
 Gather data from hugging face.
