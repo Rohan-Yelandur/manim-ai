@@ -120,9 +120,9 @@ const Chat = ({
       if (uploadError) throw uploadError;
 
       // Call backend to save metadata and generate embedding
-      const API_BASE_URL = window.location.hostname === 'localhost'
+      const API_BASE_URL = process.env.REACT_APP_API_URL || (window.location.hostname === 'localhost'
         ? 'http://localhost:8000'
-        : 'https://manim-ai.onrender.com';
+        : 'https://manim-ai.onrender.com');
 
       const response = await fetch(`${API_BASE_URL}/save-video-metadata`, {
         method: 'POST',
