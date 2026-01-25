@@ -120,7 +120,11 @@ const Chat = ({
       if (uploadError) throw uploadError;
 
       // Call backend to save metadata and generate embedding
-      const response = await fetch('http://localhost:8000/save-video-metadata', {
+      const API_BASE_URL = window.location.hostname === 'localhost'
+        ? 'http://localhost:8000'
+        : 'https://manim-ai.onrender.com';
+
+      const response = await fetch(`${API_BASE_URL}/save-video-metadata`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -150,7 +154,7 @@ const Chat = ({
       if (dbError) {
         console.warn('Could not verify video insertion immediately:', dbError);
       }
-      
+
       // Update user video counts
       const { data: userData, error: userFetchError } = await supabase
         .from('users')

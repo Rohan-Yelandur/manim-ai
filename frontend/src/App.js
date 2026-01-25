@@ -49,10 +49,15 @@ function App() {
     try {
       setIsGenerating(true);
       setVideoBlob(null); // Clear previous video
-      const response = await fetch('http://localhost:8000/create-video', {
+
+      const API_BASE_URL = window.location.hostname === 'localhost'
+        ? 'http://localhost:8000'
+        : 'https://manim-ai.onrender.com';
+
+      const response = await fetch(`${API_BASE_URL}/create-video`, {
 
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${session.access_token}`
         },

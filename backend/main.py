@@ -7,8 +7,10 @@ from generation import generate_manim_video, generate_script, generate_audio, st
 
 app = FastAPI()
 app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:3000",
+        "https://anymath.vercel.app"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
