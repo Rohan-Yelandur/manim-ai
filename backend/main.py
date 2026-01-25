@@ -10,12 +10,17 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
-        "https://anymath.vercel.app"
+        "https://anymath.vercel.app",
+        "https://www.anymath.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.get("/")
+def health_check():
+    return {"status": "ok", "message": "Backend is running"}
 
 # Pydantic model
 class CreateVideo(BaseModel):
