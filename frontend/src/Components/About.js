@@ -1,5 +1,5 @@
 import React from 'react';
-import { FaLinkedin, FaLightbulb, FaBrain, FaGraduationCap } from 'react-icons/fa';
+import { FaLightbulb, FaBrain, FaGraduationCap } from 'react-icons/fa';
 import './About.css';
 
 const About = () => {
