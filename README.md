@@ -2,6 +2,8 @@
 
 Generate animated and narrated AI videos lessons for any math topic.
 
+Check out the curated dataset for this project with **130+** downloads: https://huggingface.co/datasets/RY7Games/ry_manim_codegen
+
 ## Run App Locally
 
 ### Frontend
