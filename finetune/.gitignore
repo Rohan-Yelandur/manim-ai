@@ -2,3 +2,7 @@
 ry_data.jsonl
 smail_data.jsonl
 thanhkt_data.jsonl
+*.gguf
+adapter_model.safetensors
+*_output.ipynb
+log_history.json
