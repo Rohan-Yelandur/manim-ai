@@ -20,7 +20,7 @@ class ClaudeClient(LLMClient):
     async def generate(self, query):
         client = AsyncAnthropic(api_key=os.environ.get('ANTHROPIC_API_KEY'))
         message = await client.messages.create(
-            max_tokens=1024,
+            max_tokens=16000,
             system=SYSTEM_PROMPT,
             messages=[
                 {
@@ -29,5 +29,6 @@ class ClaudeClient(LLMClient):
                 }
             ],
             model=self.model_code,
+            thinking={'type': 'between_tools'},  # Turn off thinking
         )
-        return message.content[0].text
+        return next(block.text for block in message.content if block.type == 'text')

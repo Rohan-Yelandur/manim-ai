@@ -1,4 +1,4 @@
-CODE_MODEL = 'claude-opus-5-5'
+CODE_MODEL = 'claude-sonnet-5-5'
 
 SYSTEM_PROMPT = '''You are a coding expert in the Python Manim animation library.
 Return only correct Manim code related to the user's query. Your goal is to create a visually stunning,
