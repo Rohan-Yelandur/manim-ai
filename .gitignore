@@ -1,0 +1,6 @@
+rendered_videos
+
+backend/.venv*
+backend/.env*
+backend/!.env.example
+backend/__pycache__
